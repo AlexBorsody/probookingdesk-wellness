@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wellness.probookingdesk.com/sitemap.xml
