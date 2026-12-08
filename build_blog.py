@@ -22,14 +22,14 @@ SITE = re.search(r"<title>.*?\|\s*([^<]+)</title>", home).group(1).strip() if "|
 # SEO (owner, 2026-12-08): every blog page gets Open Graph and Twitter tags for link previews, and each post gets
 # schema.org BlogPosting JSON-LD so search engines and AI tools can read it. Author is the company: no personal name on the sites.
 IMG = BASE + "/icon-512.png"
-def page(title, desc, url, body, extra=""):
+def page(title, desc, url, body, extra="", img=IMG):
     head = re.sub(r"<title>[^<]*</title>", f"<title>{html.escape(title)} | {SITE}</title>", top, count=1)
     head = re.sub(r'<meta name="description" content="[^"]*">', "", head)
     head = head.replace("</head>", f'<meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{url}">'
                         f'<link rel="alternate" type="application/rss+xml" title="{SITE} blog" href="{BASE}/feed.xml">'
                         f'<meta property="og:site_name" content="{SITE}"><meta property="og:title" content="{html.escape(title)}">'
                         f'<meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}">'
-                        f'<meta property="og:image" content="{IMG}"><meta name="twitter:card" content="summary">{extra}</head>', 1)
+                        f'<meta property="og:image" content="{img}"><meta name="twitter:card" content="{"summary" if img == IMG else "summary_large_image"}">{extra}</head>', 1)
     return head + "<main>" + body + "</main>" + bottom
 
 def meta(text, key):
@@ -44,9 +44,11 @@ for d in sorted((ROOT / "blog").glob("*/")):
         raw = body_f.read_text(encoding="utf-8")
         head, body = raw.split("-->", 1)
         p = dict(title=meta(head, "title"), desc=meta(head, "description"), date=meta(head, "date"), url=url, slug=d.name, body=body.strip())
+        # Cover image (owner, 2026-12-08): a post with blog/<slug>/cover.png uses it for link previews and schema; others use the site icon.
+        img = url + "cover.png" if (d / "cover.png").exists() else IMG
         org = {"@type": "Organization", "name": SITE, "url": BASE + "/", "logo": {"@type": "ImageObject", "url": IMG}}
         ld = json.dumps({"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"], "description": p["desc"],
-                         "datePublished": p["date"], "dateModified": p["date"], "mainEntityOfPage": url, "image": IMG,
+                         "datePublished": p["date"], "dateModified": p["date"], "mainEntityOfPage": url, "image": img,
                          "author": org, "publisher": org}).replace("</", "<\\/")
         extra = (f'<meta property="og:type" content="article"><meta property="article:published_time" content="{p["date"]}">'
                  f'<script type="application/ld+json">{ld}</script>')
@@ -54,7 +56,7 @@ for d in sorted((ROOT / "blog").glob("*/")):
                    f'<a href="/blog/">Blog</a> · <time datetime="{p["date"]}">{p["date"]}</time></p>'
                    f'<h1>{html.escape(p["title"])}</h1><article>{body.strip()}</article>'
                    f'<p><a class="desk-btn" href="/book/">Book a 15-minute pilot call</a></p></div></section>')
-        index_f.write_text(page(p["title"], p["desc"], url, article, extra), encoding="utf-8")
+        index_f.write_text(page(p["title"], p["desc"], url, article, extra, img), encoding="utf-8")
     elif index_f.exists():
         s = index_f.read_text(encoding="utf-8")
         t = re.search(r"<title>([^<|]*)", s); ds = re.search(r'<meta name="description" content="([^"]*)"', s)
