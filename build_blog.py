@@ -26,7 +26,6 @@ def page(title, desc, url, body, extra="", img=IMG):
     head = re.sub(r"<title>[^<]*</title>", f"<title>{html.escape(title)} | {SITE}</title>", top, count=1)
     head = re.sub(r'<meta name="description" content="[^"]*">', "", head)
     head = head.replace("</head>", f'<meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{url}">'
-                        f'<link rel="alternate" type="application/rss+xml" title="{SITE} blog" href="{BASE}/feed.xml">'
                         f'<meta property="og:site_name" content="{SITE}"><meta property="og:title" content="{html.escape(title)}">'
                         f'<meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}">'
                         f'<meta property="og:image" content="{img}"><meta name="twitter:card" content="{"summary" if img == IMG else "summary_large_image"}">{extra}</head>', 1)
@@ -36,6 +35,9 @@ def meta(text, key):
     m = re.search(rf"^{key}:\s*(.+)$", text, re.M)
     return m.group(1).strip() if m else ""
 
+def category_id(label):
+    return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+
 posts = []
 for d in sorted((ROOT / "blog").glob("*/")):
     body_f, index_f = d / "body.html", d / "index.html"
@@ -44,16 +46,18 @@ for d in sorted((ROOT / "blog").glob("*/")):
         raw = body_f.read_text(encoding="utf-8")
         head, body = raw.split("-->", 1)
         p = dict(title=meta(head, "title"), desc=meta(head, "description"), date=meta(head, "date"), url=url, slug=d.name, body=body.strip())
+        p["category"] = meta(head, "category") or "Articles"
+        p["tags"] = [tag.strip() for tag in meta(head, "tags").split(",") if tag.strip()]
         # Cover image (owner, 2026-12-08): a post with blog/<slug>/cover.png uses it for link previews and schema; others use the site icon.
         img = url + "cover.png" if (d / "cover.png").exists() else IMG
         org = {"@type": "Organization", "name": SITE, "url": BASE + "/", "logo": {"@type": "ImageObject", "url": IMG}}
         ld = json.dumps({"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"], "description": p["desc"],
                          "datePublished": p["date"], "dateModified": p["date"], "mainEntityOfPage": url, "image": img,
-                         "author": org, "publisher": org}).replace("</", "<\\/")
+                         "author": org, "publisher": org, "articleSection": p["category"], "keywords": p["tags"]}).replace("</", "<\\/")
         extra = (f'<meta property="og:type" content="article"><meta property="article:published_time" content="{p["date"]}">'
                  f'<script type="application/ld+json">{ld}</script>')
         article = (f'<section class="office-section"><div class="wrap" style="max-width:760px"><p class="desk-label">'
-                   f'<a href="/blog/">Blog</a> · <time datetime="{p["date"]}">{p["date"]}</time></p>'
+                   f'<a href="/blog/">Blog</a> · <a href="/blog/#{category_id(p["category"])}">{html.escape(p["category"])}</a> · <time datetime="{p["date"]}">{p["date"]}</time></p>'
                    f'<h1>{html.escape(p["title"])}</h1><article>{body.strip()}</article>'
                    f'<p><a class="desk-btn" href="/book/">Book a 15-minute pilot call</a></p></div></section>')
         index_f.write_text(page(p["title"], p["desc"], url, article, extra, img), encoding="utf-8")
@@ -63,21 +67,31 @@ for d in sorted((ROOT / "blog").glob("*/")):
         dt = re.search(r'<meta name="date" content="([^"]*)"', s)
         p = dict(title=html.unescape(t.group(1).strip()) if t else d.name, desc=html.unescape(ds.group(1)) if ds else "",
                  date=dt.group(1) if dt else "2026-11-27", url=url, slug=d.name)
+        def legacy_meta(name):
+            match = re.search(rf'<meta name="{name}" content="([^"]*)"', s)
+            return html.unescape(match[1]) if match else ""
+        p["category"] = legacy_meta("category") or "Articles"
+        p["tags"] = [tag.strip() for tag in legacy_meta("keywords").split(",") if tag.strip()]
     else:
         continue
     posts.append(p)
 posts.sort(key=lambda p: p["date"], reverse=True)
 
-cards = "".join(f'<article class="card"><p class="desk-label">{p["date"]}</p><h3><a href="/blog/{p["slug"]}/">{html.escape(p["title"])}</a></h3>'
+def cards(posts):
+    return "".join(f'<article class="card"><p class="desk-label">{p["date"]}</p><h3><a href="/blog/{p["slug"]}/">{html.escape(p["title"])}</a></h3>'
                 f'<p>{html.escape(p["desc"])}</p></article>' for p in posts)
+categories = list(dict.fromkeys(p["category"] for p in posts))
+navigation = " · ".join(f'<a href="#{category_id(c)}">{html.escape(c)}</a>' for c in categories)
+groups = "".join(f'<section id="{category_id(c)}"><h2>{html.escape(c)}</h2><div class="grid grid-3">{cards(p for p in posts if p["category"] == c)}</div></section>' for c in categories)
 listing = (f'<section class="office-section"><div class="wrap"><p class="desk-label">Blog</p><h1>Notes on turning ad spend into booked customers.</h1>'
-           f'<p><a href="/feed.xml">RSS feed</a></p><div class="grid grid-3">{cards or "<p>First post coming soon.</p>"}</div></div></section>')
+           f'<p><a href="/feed.xml">RSS feed</a></p><nav aria-label="Article categories">{navigation}</nav>{groups}</div></section>')
 (ROOT / "blog").mkdir(exist_ok=True)
 (ROOT / "blog/index.html").write_text(page("Blog", f"Articles from {SITE}.", f"{BASE}/blog/", listing), encoding="utf-8")
 
 def rfc(d): return format_datetime(datetime.fromisoformat(d).replace(hour=12, tzinfo=timezone.utc))
 items = "".join(f"<item><title>{html.escape(p['title'])}</title><link>{p['url']}</link><guid>{p['url']}</guid>"
                 f"<pubDate>{rfc(p['date'])}</pubDate><description>{html.escape(p['desc'])}</description>"
+                + "".join(f"<category>{html.escape(label)}</category>" for label in [p["category"], *p["tags"]])
                 + (f"<content:encoded><![CDATA[{p['body']}]]></content:encoded>" if p.get("body") else "") + "</item>" for p in posts[:50])
 (ROOT / "feed.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>'
                                f'<atom:link href="{BASE}/feed.xml" rel="self" type="application/rss+xml"/><language>en-us</language><title>{SITE} blog</title>'
