@@ -3,3 +3,10 @@ body.wellness{--ink:#263d32;--muted:#526359;--bg:#faf8f0;--bg-alt:#e6eddf;--line
 .wellness .site-header,.wellness .site-footer{background:#233e32}.wellness .logo span{color:#dbe5bd}.wellness .desk-hero{background:radial-gradient(ellipse at 95% 8%,#dde8ce 0,transparent 52%),#f7f5e9;padding-block:clamp(4rem,8vw,8rem)}
 .wellness .hero-copy h1,.wellness main h1,.wellness main h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.048em;line-height:1.06}.wellness .hero-copy h1{font-size:clamp(3.1rem,5.8vw,5.8rem);max-width:13ch}.wellness .desk-label{letter-spacing:.12em;color:#476344}.wellness .desk-btn{border-radius:2rem;background:#31543d;color:white;border:1px solid #31543d}.wellness .desk-btn:hover{background:#203e2b;color:white}
 .wellness .office-section{background:#faf8f0}.wellness .terms-band,.wellness #virtual-office{background:#edf0e5}.wellness main a:not(.desk-btn){color:#365a43}.wellness .section .wrap{max-width:980px}.wellness .faq details{background:#fffef8;border:1px solid #cad1bf;border-radius:14px;padding:1rem 1.25rem;margin-bottom:.8rem}.wellness .faq summary{color:#314b37}.wellness .tools-view img{border-radius:22px}.wellness iframe{border:1px solid #c8d0bf;border-radius:18px}
+
+.wellness #integrations.studio-scene > .wrap {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(1rem, 2.5vw, 2rem);
+}
+.wellness #integrations .studio-intro { max-width: 46rem; }
+.wellness #integrations .studio-intro > p:last-child { margin-bottom: 0; }
