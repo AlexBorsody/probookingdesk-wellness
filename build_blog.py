@@ -5,6 +5,7 @@ title: Post title
 description: One-sentence summary under 160 characters
 date: YYYY-MM-DD
 -->
+For a copyable takeaway, add a figure.copy-note with a figcaption and a .copy-body (paragraphs or an ordered list).
 The script wraps each body in this site's header and footer (taken from index.html),
 and rebuilds blog/index.html, feed.xml (full-text RSS), sitemap.xml and robots.txt. It also adds link-preview tags and BlogPosting JSON-LD.
 Posts that only have an index.html (older hand-written ones) are listed but left untouched."""
@@ -56,6 +57,8 @@ for d in sorted((ROOT / "blog").glob("*/")):
                          "author": org, "publisher": org, "articleSection": p["category"], "keywords": p["tags"]}).replace("</", "<\\/")
         extra = (f'<meta property="og:type" content="article"><meta property="article:published_time" content="{p["date"]}">'
                  f'<script type="application/ld+json">{ld}</script>')
+        if '<figure class="copy-note">' in body:
+            extra += '<link rel="stylesheet" href="/blog/copy-note.css"><script defer src="/blog/copy-note.js"></script>'
         article = (f'<section class="office-section"><div class="wrap" style="max-width:760px"><p class="desk-label">'
                    f'<a href="/blog/">Blog</a> · <a href="/blog/#{category_id(p["category"])}">{html.escape(p["category"])}</a> · <time datetime="{p["date"]}">{p["date"]}</time></p>'
                    f'<h1>{html.escape(p["title"])}</h1><article>{body.strip()}</article>'
