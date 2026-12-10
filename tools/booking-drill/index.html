@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Practice Booking Drill | Pro Booking Desk</title>
+  <meta name="description" content="Rehearse a waitlist move, shared-device conflict, duplicate booking event or opt-out before trusting your wellness practice’s scheduling workflow.">
+  <link rel="canonical" href="https://wellness.probookingdesk.com/tools/booking-drill/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/tools/booking-drill/drill.css">
+  <script defer src="/tools/booking-drill/drill.js"></script>
+</head>
+<body>
+  <header class="mast"><nav class="frame" aria-label="Main"><a href="/">Pro Booking <strong>Desk</strong></a><a href="/blog/">Practice Journal</a></nav></header>
+  <main class="frame">
+    <header class="intro">
+      <p class="eyebrow">Practice booking drill</p>
+      <h1>What happens after someone cancels?</h1>
+      <p>Follow the opening from the waitlist to the calendar. Then see how the same booking desk handles a collision, a repeat event or a patient who opted out.</p>
+      <p class="note">Fictional appointments. No connection to a calendar or patient messaging system.</p>
+    </header>
+    <div class="workspace">
+      <aside class="scenario-picker">
+        <h2>Choose a drill</h2>
+        <div class="picker" aria-label="Booking drills">
+          <button type="button" data-drill="waitlist" aria-pressed="true"><strong>Waitlist refill</strong><span>Track both openings when a visit moves.</span></button>
+          <button type="button" data-drill="equipment" aria-pressed="false"><strong>One laser, two bookings</strong><span>Catch overlapping appointments.</span></button>
+          <button type="button" data-drill="duplicate" aria-pressed="false"><strong>Same event, sent twice</strong><span>Check how many confirmations queue.</span></button>
+          <button type="button" data-drill="optout" aria-pressed="false"><strong>Waitlist opt-out</strong><span>Stop the offer before it leaves.</span></button>
+        </div>
+        <label class="switch"><input id="compare" type="checkbox"> Run without the safeguard</label>
+        <p class="note" id="guard-note">Compare what happens when the vacated slot is left alone.</p>
+      </aside>
+      <section class="replay" aria-labelledby="drill-title">
+        <header class="replay-head">
+          <div><h2 id="drill-title">Waitlist refill</h2><p id="setup">Tuesday is open. A patient booked on Friday can come earlier.</p></div>
+        </header>
+        <ul class="calendar" id="calendar" aria-label="Calendar state"></ul>
+        <section class="activity" aria-labelledby="activity-title">
+          <h3 id="activity-title">Decision log</h3>
+          <ol id="log"></ol>
+          <p id="outcome" class="outcome" role="status" aria-atomic="true">Ready to run.</p>
+        </section>
+        <div class="actions"><button id="next" type="button">Run next event</button><button id="reset" type="button">Reset drill</button></div>
+        <noscript><p>JavaScript is required to replay the drill. Use the <a href="/blog/did-the-waitlist-add-a-visit/">worked waitlist example</a> without it.</p></noscript>
+      </section>
+    </div>
+    <footer class="closing"><a href="/blog/did-the-waitlist-add-a-visit/">Read the waitlist walkthrough</a><a href="/book/">Book a pilot call</a></footer>
+  </main>
+</body>
+</html>
