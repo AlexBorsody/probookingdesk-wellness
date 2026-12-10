@@ -14,15 +14,17 @@
   });
 
   const params = new URLSearchParams(location.search);
-  // Only campaign labels from incoming links belong on a first-party pilot link.
-  root.querySelectorAll("a.pilot-link").forEach((anchor) => {
+  const campaignKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+  const carryCampaign = (anchor) => {
     const url = new URL(anchor.href);
-    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+    for (const key of campaignKeys) {
       const value = params.get(key);
       if (value) url.searchParams.set(key, value.slice(0, 150));
     }
     anchor.href = url.href;
-  });
+  };
+  // Preserve only campaign labels through the first-party path to a pilot.
+  root.querySelectorAll("a.pilot-link, a[href*='/tools/booking-drill/']").forEach(carryCampaign);
 
   const form = root.querySelector(".journal-filter");
   if (!form) return;

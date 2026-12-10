@@ -126,7 +126,19 @@ function processConfirmation(state, eventId, safeguarded) {
   return eventId + ' received. One confirmation added to the queue.';
 }
 
-const requested = new URLSearchParams(location.search).get('drill');
+const params = new URLSearchParams(location.search);
+const campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+// The drill is an intermediate first-party step, so keep approved campaign labels on its pilot link.
+document.querySelectorAll('a[href="/book/"]').forEach(anchor => {
+  const url = new URL(anchor.href);
+  for (const key of campaignKeys) {
+    const value = params.get(key);
+    if (value) url.searchParams.set(key, value.slice(0, 150));
+  }
+  anchor.href = url.href;
+});
+
+const requested = params.get('drill');
 let selected = Object.hasOwn(drills, requested) ? requested : 'waitlist';
 let state;
 let step;
